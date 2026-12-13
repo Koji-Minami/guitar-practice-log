@@ -22,6 +22,13 @@
 
 ## 開発環境のセットアップ
 
+以下のコマンドは **リポジトリを clone したディレクトリ**（例: `~/guitar-practice-log`）を起点に実行してください。ホームディレクトリ（`~`）だけでは `web/backend` は存在しません。
+
+```bash
+git clone https://github.com/Koji-Minami/guitar-practice-log.git
+cd guitar-practice-log
+```
+
 ### バックエンド
 
 [uv](https://docs.astral.sh/uv/) を利用します（未導入の場合は `brew install uv` など）。
@@ -29,9 +36,11 @@
 ```bash
 cd web/backend
 uv sync
-cp .env.example .env   # 必要に応じて LLM 設定を編集
+cp .env.example .env
 uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
+LLM を使う場合は `.env` に `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` を追記してください。
 
 ### フロントエンド
 
@@ -53,7 +62,6 @@ npm run dev
 ```bash
 cd web/backend
 uv sync
-export LLM_BASE_URL LLM_API_KEY LLM_MODEL   # 任意
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
