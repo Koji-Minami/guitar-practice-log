@@ -1,6 +1,8 @@
 # Dependencies
 web/frontend/node_modules/
 web/backend/.venv/
+gpui/target/
+gpui/data/
 web/backend/.python-version
 __pycache__/
 *.pyc
