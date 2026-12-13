@@ -1,6 +1,7 @@
 # Dependencies
 web/frontend/node_modules/
 web/backend/.venv/
+web/backend/.python-version
 __pycache__/
 *.pyc
 .pytest_cache/

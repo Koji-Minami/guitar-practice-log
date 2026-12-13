@@ -24,13 +24,13 @@
 
 ### バックエンド
 
+[uv](https://docs.astral.sh/uv/) を利用します（未導入の場合は `brew install uv` など）。
+
 ```bash
 cd web/backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 cp .env.example .env   # 必要に応じて LLM 設定を編集
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### フロントエンド
@@ -52,9 +52,9 @@ npm run dev
 
 ```bash
 cd web/backend
-source .venv/bin/activate
+uv sync
 export LLM_BASE_URL LLM_API_KEY LLM_MODEL   # 任意
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ### フロント（ビルド後 start）
@@ -71,14 +71,15 @@ npm run start
 ## ダミーデータ
 
 ```bash
-# 既定 10,000 件
-python scripts/generate_dummy_data.py
+cd web/backend
+uv sync
+
+# 既定 10,000 件（リポジトリルートから）
+uv run python ../../scripts/generate_dummy_data.py
 
 # 件数指定
-python scripts/generate_dummy_data.py 5000
+uv run python ../../scripts/generate_dummy_data.py 5000
 ```
-
-バックエンドの venv を有効化し、`web/backend` が PYTHONPATH に含まれるようリポジトリルートから実行してください。
 
 ## ベンチマーク
 

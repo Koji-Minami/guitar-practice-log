@@ -8,7 +8,7 @@ GPUI 版は別実装（ネイティブ）を想定したテンプレートです
 |------|--------------|---------|------------------|
 | 起動〜初回描画時間 | _要計測_ | _要計測_ | コールド起動から主要 UI が操作可能になるまで（秒） |
 | 合計メモリ（RSS） | _要計測_ | _要計測_ | 起動直後・アイドル時のプロセス RSS 合計 |
-| 配布サイズ | フロント `.next` 約 11 MB（venv 除く） | _要計測_ | 本番ビルド成果物のディスク使用量（`du -sh`） |
+| 配布サイズ | フロント `.next` 約 11 MB（`.venv` 除く） | _要計測_ | 本番ビルド成果物のディスク使用量（`du -sh`） |
 | 1 万件絞り込み応答時間 | API 中央値 約 6 ms / p95 約 10 ms（ローカル） | _要計測_ | ダミーデータ 10,000 件投入後、曲名・メモ検索の p50/p95 |
 | 録音中 CPU 使用率 | _要計測_ | _要計測_ | 30 秒録音中の平均 CPU（%） |
 | 録音中メモリ | _要計測_ | _要計測_ | 録音中の RSS 増分（MB） |
@@ -20,9 +20,8 @@ GPUI 版は別実装（ネイティブ）を想定したテンプレートです
 
 ```bash
 cd web/backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python ../../scripts/generate_dummy_data.py 10000
+uv sync
+uv run python ../../scripts/generate_dummy_data.py 10000
 ```
 
 ### 1 万件絞り込み（API）
@@ -42,7 +41,7 @@ cd web/frontend && npm run build
 du -sh .next web/backend/app web/backend/data 2>/dev/null || du -sh .next
 ```
 
-フロントは `.next`、バックエンドはアプリコード＋依存（venv 除く）を別途記録してください。
+フロントは `.next`、バックエンドはアプリコード＋ロックファイル（ローカル `.venv` 除く）を別途記録してください。
 
 ### LOC
 
