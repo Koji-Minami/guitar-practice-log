@@ -8,6 +8,7 @@
 |------|------|
 | `web/frontend` | Next.js（App Router, TypeScript）, Recharts |
 | `web/backend` | FastAPI, SQLModel, SQLite |
+| `gpui/` | ネイティブ版。`gpui-component` 0.13 と、それが依存する `gpui-pre` 0.3.16 |
 | `bench/` | Web 版と GPUI 版の比較指標（[bench/README.md](bench/README.md)） |
 | `scripts/generate_dummy_data.py` | ダミー練習記録生成（件数引数、既定 10,000） |
 
@@ -87,6 +88,38 @@ uv run python ../../scripts/generate_dummy_data.py
 
 # 件数指定
 uv run python ../../scripts/generate_dummy_data.py 5000
+```
+
+## ネイティブ版（GPUI）
+
+`gpui-component` 0.13 は crates.io のパッケージ `gpui` 0.3.0 ではなく `gpui-pre` 0.3.16 にリンクします。型が別クレートになるため、アプリも `gpui-pre` を使います。経緯は [docs/gpui-port-log.md](docs/gpui-port-log.md) にあります。
+
+```bash
+cd gpui
+cargo run --release
+```
+
+データベースは `gpui/data/practice.db`（`GUITAR_DB_DIR` で変更可）です。テーブル名 `song` / `practicerecord` は web 版と同じです。web 版の DB を共有するときは、そのディレクトリを `GUITAR_DB_DIR` に指定してください。録音ファイル名は DB にファイル名だけを保存し、実体は `<データディレクトリ>/recordings/` に置きます。
+
+LLM は web 版と同じ環境変数です。未設定時は `LLM_BASE_URL=http://127.0.0.1:11434/v1`、`LLM_API_KEY=ollama`、`LLM_MODEL=llama3.2` です。秘密情報はリポジトリに入れないでください。
+
+```bash
+export LLM_BASE_URL=http://127.0.0.1:11434/v1
+export LLM_API_KEY=ollama
+export LLM_MODEL=llama3.2
+cargo run --release
+```
+
+### macOS のマイク権限
+
+`cpal` は Core Audio 経由で入力デバイスを開きます。`cargo run` したプロセスのマイク利用は、起動元のアプリ（Terminal、iTerm、Cursor など）に対する「システム設定 → プライバシーとセキュリティ → マイク」の許可が必要です。拒否されていると録音開始時にエラーになります。
+
+`cargo build --release` の成果物は `.app` バンドルではないため、`Info.plist` の `NSMicrophoneUsageDescription` は付きません。Finder から配る `.app` にする場合は、そのキーに録音目的の説明文を入れてください。説明文が無いと macOS はマイクプロンプトを出さずに拒否します。
+
+初回ビルドで Metal シェーダのコンパイルに失敗する場合は、次で Metal Toolchain を入れてからやり直してください。
+
+```bash
+xcodebuild -downloadComponent MetalToolchain
 ```
 
 ## ベンチマーク
