@@ -15,6 +15,7 @@ export function AudioRecorder({ disabled, onRecorded }: Props) {
   const chunksRef = useRef<Float32Array[]>([]);
   const ctxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,6 +52,8 @@ export function AudioRecorder({ disabled, onRecorded }: Props) {
     const ctx = ctxRef.current;
     if (!ctx) return;
     const sampleRate = ctx.sampleRate;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
     await ctx.close();
     ctxRef.current = null;
     analyserRef.current = null;
@@ -72,6 +75,7 @@ export function AudioRecorder({ disabled, onRecorded }: Props) {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       const ctx = new AudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
